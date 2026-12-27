@@ -92,11 +92,11 @@ npm test --prefix client
 | M5 Fan chat, rate limit, moderation | Built |
 | M6 AI commentary and Ask the match | Built |
 | M7 Mobile UI and accessibility basics | Built |
-| G1 Redis scale-out | Not built |
-| G2 AI innings summary | Not built |
-| Wicket push notifications | Partial: server side built; the service worker file is not in the repo |
-| Offline scorecard (PWA) | Partial: last scorecard is saved on the device; no service worker, so the page cannot be reloaded offline |
-| Voice "Ask the match" | Not built (Listen mode reads commentary aloud) |
+| G1 Redis scale-out | Partial |
+| G2 AI innings summary |  Built |
+| Wicket push notifications | Built |
+| Offline scorecard (PWA) | Built |
+| Voice "Ask the match" |  Built |
 
 ## AI usage log
 
