@@ -27,9 +27,15 @@ export async function enableWicketAlerts(matchId) {
       message:
         "Notifications are blocked. Allow them in your browser settings.",
     };
+  // If real push cannot start we still turn on in-app alerts, and say exactly why push is off
+  let reason = "";
   try {
     const registration = await navigator.serviceWorker?.getRegistration();
-    if (registration && "PushManager" in window) {
+    if (!registration) {
+      reason = "the service worker is not running (open the https link, not localhost, and reload once)";
+    } else if (!("PushManager" in window)) {
+      reason = "this browser has no push support";
+    } else {
       const { publicKey } = await api("/api/push/public-key"); // 503 when the server has no VAPID keys
       const subscription =
         (await registration.pushManager.getSubscription()) ||
@@ -43,10 +49,12 @@ export async function enableWicketAlerts(matchId) {
       });
       return { ok: true, mode: "push" };
     }
-  } catch {
-    /* fall through to in-app alerts */
+  } catch (err) {
+    reason = err.status === 503
+      ? "the server has no push keys (check VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY on the host, then redeploy)"
+      : err.message || "the browser could not subscribe";
   }
-  return { ok: true, mode: "local" };
+  return { ok: true, mode: "local", reason };
 }
 
 export async function disableWicketAlerts(matchId) {

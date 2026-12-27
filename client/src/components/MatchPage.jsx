@@ -38,7 +38,7 @@ export default function MatchPage({ matchId }) {
   const [chatMessages, setChatMessages] = useState([]);
   const [refresh, setRefresh] = useState(0); // bumps when the server says scores changed
 
-  const { balls, status } = useMatchSocket(matchId, (msg) => {  // doubt on this call back function
+  const { balls, status, loadOlder } = useMatchSocket(matchId, (msg) => {  // doubt on this call back function
     if (msg.type === "chat") {
       // the server resends recent chat after every reconnect, so skip messages we already have
       setChatMessages((prev) =>
@@ -168,7 +168,7 @@ export default function MatchPage({ matchId }) {
         role="tabpanel"
         aria-label={TAB_LABEL[tab] || tab}
       >
-        {tab === "Feed" && <BallFeed balls={shownBalls} lang={prefs.lang} />}
+        {tab === "Feed" && <BallFeed balls={shownBalls} lang={prefs.lang} onLoadOlder={loadOlder} />}
         {tab === "Card" && (
           <Scorecard
             summary={summary}

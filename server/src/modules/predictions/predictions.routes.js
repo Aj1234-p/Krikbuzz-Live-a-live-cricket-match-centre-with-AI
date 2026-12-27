@@ -9,6 +9,7 @@ module.exports = function createPredictionsRouter({ service }) {
     res.status(201).json(await service.submit(req.user.id, req.params.id, { innings, over, bucket }));
   }));
   r.get('/:id/predictions/me', requireAuth, wrap(async (req, res) => res.json(await service.mine(req.user.id, req.params.id))));
+  r.get('/:id/predictions/open', wrap(async (req, res) => res.json(await service.openOver(req.params.id))));
   r.get('/:id/leaderboard', wrap(async (req, res) => res.json(await service.leaderboard(req.params.id))));
   return r;
 };

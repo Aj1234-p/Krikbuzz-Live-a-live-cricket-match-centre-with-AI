@@ -6,6 +6,7 @@ const { summarize } = require('../services/scoreboard');
 function createSimulator({ repo, bus, config, rng = Math.random, matchId = 'demo' }) {
   const maxBalls = () => config.simOvers * 6;
   let state = null;
+  let mySeq = null; // the newest ball this simulator knows about
   let timer = null;
   let running = false;
   let failing = false; // true while steps are failing, so the log is not flooded
@@ -18,6 +19,7 @@ function createSimulator({ repo, bus, config, rng = Math.random, matchId = 'demo
   async function init() {
     await repo.ensureMatch({ _id: matchId, title: 'Krikbuzz Demo Series', venue: 'Simulated Ground', teams: TEAMS });
     const last = await repo.latestBall(matchId);
+    mySeq = last ? last.seq : null;
     if (!last) { state = fresh(1, null); return; }
     // The server may have restarted mid-innings: rebuild the state from the stored balls
     const balls = await repo.ballsForInnings(matchId, last.innings);
@@ -32,7 +34,9 @@ function createSimulator({ repo, bus, config, rng = Math.random, matchId = 'demo
   }
 
   async function doStep() {
-    if (!state) await init();
+    // If another copy of the server has bowled since our last ball, rebuild the score from the database
+    const newest = state && await repo.latestBall(matchId);
+    if (!state || (newest && newest.seq !== mySeq)) await init();
     if (finished(state)) state = advance(state);
     const s = state;
     const o = nextOutcome(rng);
@@ -46,6 +50,7 @@ function createSimulator({ repo, bus, config, rng = Math.random, matchId = 'demo
       batter: batting[s.batters[s.striker]], bowler: bowling[6 + (over % 5)], commentary: null,
     });
 
+    mySeq = ball.seq;
     s.runs += o.runs + o.extras;
     if (o.wicket) { s.wickets += 1; s.batters[s.striker] = s.nextBatter++; }
     if (o.legal) s.legal += 1;
@@ -59,7 +64,6 @@ function createSimulator({ repo, bus, config, rng = Math.random, matchId = 'demo
     if (finished(s)) {
       bus.emit('innings.ended', { matchId, innings: s.innings, over });
       state = advance(s);
-      await repo.deleteBallsBefore(matchId, state.innings - 1); // keep the database from growing forever
     }
     return ball;
   }

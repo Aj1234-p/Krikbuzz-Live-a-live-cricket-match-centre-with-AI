@@ -46,7 +46,19 @@ function createHub({ server, repo, chatRepo, bus }) {
 
     try {
       // 1) everything the fan missed, in order
-      for (const b of await repo.findBallsSince(matchId, since)) deliver(client, { ...toWireBall(b), replayed: true });
+      // A new visitor (since=0) gets the last two innings; a returning one gets everything missed
+      let missed;
+      if (since === 0) {
+        const last = await repo.latestBall(matchId);
+        missed = last ? await repo.ballsInRange(matchId, last.innings - 1, last.innings) : [];
+      } else {
+        missed = await repo.findBallsSince(matchId, since);
+      }
+      for (const b of missed) {
+        // a long absence means many balls: wait for the network instead of flooding it
+        while (ws.readyState === WebSocket.OPEN && ws.bufferedAmount > 500_000) await new Promise((r) => setTimeout(r, 50));
+        deliver(client, { ...toWireBall(b), replayed: true });
+      }
       // 2) recent chat
       for (const m of (await chatRepo.recent(matchId, 20)).reverse()) {
         send(client, { type: 'chat', id: String(m._id), name: m.name, text: m.text, at: m.createdAt });

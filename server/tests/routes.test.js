@@ -40,3 +40,7 @@ test('predictions: needs login, validation errors come back as JSON', async () =
   assert.deepStrictEqual([res.status, res.body.error], [409, 'That over has already started']);
   assert.strictEqual((await request(app).get('/api/matches/demo/leaderboard')).status, 200);
 });
+test('predictions: the open over is public', async () => {
+  const app = createApp({ predictionsService: { openOver: async () => ({ innings: 2, over: 0 }) } });
+  assert.deepStrictEqual((await request(app).get('/api/matches/demo/predictions/open')).body, { innings: 2, over: 0 });
+});

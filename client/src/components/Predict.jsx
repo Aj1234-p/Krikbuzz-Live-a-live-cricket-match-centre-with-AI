@@ -16,9 +16,10 @@ export default function Predict({ matchId, summary, refreshKey }) {
   const loadMine = () => api(`/api/matches/${matchId}/predictions/me`).then(setMine).catch(() => {});
   useEffect(() => { if (user) loadMine(); }, [user, matchId, refreshKey]);
 
-  // Fans predict the NEXT over (the one after the over being bowled). It locks when its first ball
-  // is bowled. The server decides that from its own stored balls; this is only the label.
-  const nextOver = summary.lastOver + 1;
+  // The server says which over is open (at the innings break it is over 1 of the next innings)
+  const [open, setOpen] = useState(null);
+  useEffect(() => { api(`/api/matches/${matchId}/predictions/open`).then(setOpen).catch(() => {}); }, [matchId, summary.innings, summary.legalBalls, summary.lastOver]);
+  const nextOver = open?.over ?? summary.lastOver + 1;
 
   async function submit(e) {
     e.preventDefault();
@@ -26,7 +27,7 @@ export default function Predict({ matchId, summary, refreshKey }) {
     try {
       await api(`/api/matches/${matchId}/predictions`, {
         method: 'POST',
-        body: { innings: summary.innings, over: nextOver, bucket },
+        body: { innings: open?.innings ?? summary.innings, over: nextOver, bucket },
       });
       setMessage(`Prediction locked for over ${nextOver + 1}.`);
       setBucket('');

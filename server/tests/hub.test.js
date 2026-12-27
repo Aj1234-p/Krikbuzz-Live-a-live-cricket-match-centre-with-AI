@@ -58,3 +58,14 @@ test('50 clients all receive every ball', async () => {
   assert.ok(clients.every((c) => JSON.stringify(seqs(c.msgs)) === '[1,2,3]'));
   clients.forEach((c) => c.ws.close()); hub.close(); server.close();
 });
+
+test('a new visitor gets only the last two innings; a returning one gets everything missed', async () => {
+  const repo = fakeMatchesRepo();
+  for (let i = 1; i <= 4; i++) await repo.insertBall(ball(i, { innings: i }));
+  const { hub, server, port } = await start(repo);
+  const fresh = connect(port, 0); const back = connect(port, 1);
+  await sleep(200);
+  assert.deepStrictEqual(seqs(fresh.msgs), [3, 4]);
+  assert.deepStrictEqual(seqs(back.msgs), [2, 3, 4]);
+  fresh.ws.close(); back.ws.close(); hub.close(); server.close();
+});

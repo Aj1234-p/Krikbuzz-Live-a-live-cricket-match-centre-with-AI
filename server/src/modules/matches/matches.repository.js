@@ -11,7 +11,7 @@ module.exports = {
     ),
   listMatches: () => Match.find().lean(),
   latestBall: (id) => Ball.findOne({ matchId: id }).sort({ seq: -1 }).lean(),
-  findBallsSince: (id, since, limit = 2000) =>
+  findBallsSince: (id, since, limit = 0) =>
     Ball.find({ matchId: id, seq: { $gt: since } })
       .sort({ seq: 1 })
       .limit(limit)

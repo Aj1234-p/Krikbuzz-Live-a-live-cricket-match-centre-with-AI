@@ -40,3 +40,11 @@ test('scoring: 10 exact, 3 neighbour, 0 otherwise, and never twice', async () =>
   await svc.scoreOver({ matchId: 'demo', innings: 1, over: 1 }); // second call must change nothing
   assert.deepStrictEqual(repo.rows.map((r) => r.points), [10, 3, 0]);
 });
+
+test('at the innings break, over 0 of the next innings is open', async () => {
+  const matchesRepo = fakeMatchesRepo();
+  for (let i = 1; i <= 30; i++) await matchesRepo.insertBall(ball(i, { over: Math.floor((i - 1) / 6) }));
+  const svc = createPredictionsService({ repo: fakePredictionsRepo(), matchesRepo, config: { simOvers: 5 } });
+  assert.deepStrictEqual(await svc.openOver('demo'), { innings: 2, over: 0 });
+  assert.strictEqual((await svc.submit('u1', 'demo', { innings: 2, over: 0, bucket: '0-5' })).ok, true);
+});
