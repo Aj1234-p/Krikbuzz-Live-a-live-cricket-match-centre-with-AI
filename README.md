@@ -59,8 +59,8 @@ npm test --prefix client
 
 | Role | Email | Password |
 |---|---|---|
-| Fan | FILL_FAN_EMAIL | FILL_FAN_PASSWORD |
-| Admin | FILL_ADMIN_EMAIL | FILL_ADMIN_PASSWORD |
+| Fan | FAN_EMAIL | FAN_PASSWORD |
+| Admin | ADMIN_EMAIL | ADMIN_PASSWORD |
 
 ## API
 
