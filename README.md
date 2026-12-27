@@ -93,7 +93,7 @@ npm test --prefix client
 | M6 AI commentary and Ask the match | Built |
 | M7 Mobile UI and accessibility basics | Built |
 | G1 Redis scale-out | Partial |
-| G2 AI innings summary |  Built |
+| G2 AI innings summary |  Partial |
 | Wicket push notifications | Built |
 | Offline scorecard (PWA) | Built |
 | Voice "Ask the match" |  Built |
